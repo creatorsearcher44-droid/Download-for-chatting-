@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public chat profile without email address. Identified by a unique, permanent auto-generated username (huz_ + 7 random digits).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "username": { "type": "string", "description": "Unique, permanent auto-generated username matching ^huz_[0-9]{7}$." },
+        "displayName": { "type": "string", "description": "Display name shown in chats (1-80 chars)." },
+        "photoUrl": { "type": "string", "description": "Optional Google account profile photo URL." },
+        "photoBase64": { "type": "string", "description": "Optional compressed custom profile photo Base64 (<= 150000 chars)." },
+        "shortNote": { "type": "string", "description": "Short editable note/status shown on profile (0-60 chars)." },
+        "about": { "type": "string", "description": "Short user bio / About status (0-180 chars)." },
+        "online": { "type": "boolean", "description": "Whether the user is currently active in the app." },
+        "lastSeen": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last profile update timestamp." }
+      },
+      "required": ["userId", "username", "displayName", "about", "online", "lastSeen", "createdAt", "updatedAt"]
+    },
+    "AccountSecurity": {
+      "title": "AccountSecurity",
+      "description": "Private owner-only account security settings (salted SHA-256 two-step PIN hash and security notifications toggle). Never stores plaintext PIN.",
+      "type": "object",
+      "properties": {
+        "twoStepEnabled": { "type": "boolean" },
+        "pinHash": { "type": "string" },
+        "pinSalt": { "type": "string" },
+        "pinHint": { "type": "string" },
+        "securityNotificationsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["twoStepEnabled", "securityNotificationsEnabled", "updatedAt"]
+    },
+    "SecurityEvent": {
+      "title": "SecurityEvent",
+      "description": "Private owner-only audit log of account security notifications.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "summary", "createdAt"]
+    },
+    "StatusPrivacy": {
+      "title": "StatusPrivacy",
+      "description": "Private status audience preferences owned strictly by userId.",
+      "type": "object",
+      "properties": {
+        "mode": { "type": "string", "enum": ["my_contacts", "contacts_except", "only_share_with", "close_friends"] },
+        "exceptUids": { "type": "array", "description": "Contact UIDs excluded in contacts_except mode (max 100)." },
+        "onlyShareWithUids": { "type": "array", "description": "Contact UIDs included in only_share_with mode (max 100)." },
+        "closeFriendsUids": { "type": "array", "description": "Contact UIDs included in close_friends mode (max 100)." },
+        "allowSharing": { "type": "boolean", "description": "Whether viewers are allowed to share the author's status." },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["mode", "allowSharing", "updatedAt"]
+    },
+    "ChatPref": {
+      "title": "ChatPref",
+      "description": "Per-user private chat state such as clear-chat timestamp (clears only for me).",
+      "type": "object",
+      "properties": {
+        "clearedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clearedAt", "updatedAt"]
+    },
+    "StarredMessage": {
+      "title": "StarredMessage",
+      "description": "Private bookmarked message saved strictly under userId.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "chatTitle": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "isGroup": { "type": "boolean" },
+        "peerUid": { "type": "string" },
+        "messageCreatedAt": { "type": "string", "format": "date-time" },
+        "starredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "messageId", "chatTitle", "senderName", "text", "starredAt"]
+    },
+    "ChatList": {
+      "title": "ChatList",
+      "description": "Private custom chat folder/list owned strictly by userId.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "chatIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "chatIds", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "Public broadcast channel metadata. Contains NO admin or follower personal details.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string" },
+        "name": { "type": "string" },
+        "nameLower": { "type": "string" },
+        "description": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "followerCount": { "type": "integer" },
+        "lastPostText": { "type": "string" },
+        "lastPostAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "name", "nameLower", "iconKey", "followerCount", "createdAt", "updatedAt"]
+    },
+    "ChannelPost": {
+      "title": "ChannelPost",
+      "description": "Broadcast update posted by a channel admin. No admin personal details stored.",
+      "type": "object",
+      "properties": {
+        "channelName": { "type": "string" },
+        "text": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "reactionCounts": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelName", "text", "reactionCounts", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Abuse/spam report for a group, chat, or channel saved for app owner review.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["group", "chat", "channel"] },
+        "chatId": { "type": "string" },
+        "channelId": { "type": "string" },
+        "channelName": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["open"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reason", "createdAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "24-hour text or photo status with enforced audience privacy and allowSharing flag.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorPhotoUrl": { "type": "string" },
+        "kind": { "type": "string", "enum": ["text", "photo"] },
+        "text": { "type": "string" },
+        "bgColorHex": { "type": "string" },
+        "fontStyle": { "type": "string", "enum": ["sans", "serif", "mono", "bold", "italic"] },
+        "imageBase64": { "type": "string" },
+        "privacyMode": { "type": "string", "enum": ["my_contacts", "contacts_except", "only_share_with", "close_friends"] },
+        "allowSharing": { "type": "boolean" },
+        "allowedViewerUids": { "type": "array" },
+        "viewers": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "kind", "text", "allowedViewerUids", "createdAt", "expiresAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" } },
+    "/users/{userId}/blocked/{blockedUid}": { "description": "Private block list." },
+    "/users/{userId}/privacy/{docId}": { "schema": { "$ref": "StatusPrivacy" } },
+    "/users/{userId}/security/{docId}": { "schema": { "$ref": "AccountSecurity" } },
+    "/users/{userId}/security_events/{eventId}": { "schema": { "$ref": "SecurityEvent" } },
+    "/users/{userId}/chat_prefs/{chatId}": { "schema": { "$ref": "ChatPref" } },
+    "/users/{userId}/starred_messages/{starId}": { "schema": { "$ref": "StarredMessage" } },
+    "/users/{userId}/chat_lists/{listId}": { "schema": { "$ref": "ChatList" } },
+    "/users/{userId}/followed_channels/{channelId}": { "description": "Private index of channels followed by userId." },
+    "/usernames/{username}": { "description": "Unique permanent username lookup index." },
+    "/chats/{chatId}": { "description": "Direct and group chats." },
+    "/chats/{chatId}/messages/{messageId}": { "description": "Messages subcollection." },
+    "/chats/{chatId}/join_requests/{requestUid}": { "description": "Pending group join requests." },
+    "/group_invites/{inviteCode}": { "description": "Group invite link index." },
+    "/reports/{reportId}": { "schema": { "$ref": "Report" } },
+    "/statuses/{statusId}": { "schema": { "$ref": "StatusUpdate" } },
+    "/channels/{channelId}": { "schema": { "$ref": "Channel" } },
+    "/channels/{channelId}/roles/{userId}": { "description": "Private admin/owner roles (never listable)." },
+    "/channels/{channelId}/followers/{userId}": { "description": "Private follower markers (never listable)." },
+    "/channels/{channelId}/posts/{postId}": { "schema": { "$ref": "ChannelPost" } },
+    "/channels/{channelId}/posts/{postId}/my_reactions/{userId}": { "description": "Private per-user reaction (never listable)." }
+  }
+}
